@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LFA OTO – Araba Galerisi</title>
+  <meta name="description" content="LFA OTO araba galerisi – araç satış ve ilan sistemi için tek sayfalık, mobil uyumlu şablon"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --red:#d9112b;   /* Kurumsal kırmızı */
+      --red-dark:#b50e23;
+      --bg:#0f1115;
+      --panel:#171a21;
+      --muted:#aab1bd;
+      --text:#eef2f6;
+      --card:#111319;
+      --accent:#00d1b2;
+      --ring: 0 0 0 3px rgba(217,17,43,.25);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#0b0d12,#0f1115 35% 65%,#0b0d12);color:var(--text)}
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+
+    /* Header */
+    .header{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,var(--red),var(--red-dark));color:#fff;border-bottom:1px solid rgba(255,255,255,.15)}
+    .container{width:min(1200px,92%);margin-inline:auto}
+    .nav{display:flex;align-items:center;gap:16px;padding:14px 0}
+    .logo{font-weight:800;letter-spacing:.5px;font-size:20px;background:#000;color:#fff;padding:6px 10px;border-radius:10px}
+    .nav-center{margin-left:auto;margin-right:auto}
+    .menu{display:flex;gap:18px;list-style:none;margin:0;padding:0}
+    .menu a{padding:8px 12px;border-radius:10px;color:#fff;opacity:.9}
+    .menu a:hover{background:rgba(0,0,0,.15);opacity:1}
+
+    /* Mobile menu */
+    .burger{display:none; margin-left:auto;background:#0000;border:0;color:#fff;font-size:28px;cursor:pointer}
+    .drawer{position:fixed;inset:0 0 0 auto;width:min(320px,86%);background:var(--panel);color:#fff;transform:translateX(100%);transition:.3s ease;z-index:60;display:flex;flex-direction:column}
+    .drawer.open{transform:none;box-shadow:-40px 0 80px rgba(0,0,0,.5)}
+    .drawer-head{display:flex;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid rgba(255,255,255,.08)}
+    .drawer ul{list-style:none;margin:8px 0;padding:0}
+    .drawer a{display:block;padding:14px 16px}
+    .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:.3s}
+    .backdrop.show{opacity:1;pointer-events:auto}
+
+    /* Hero */
+    .hero{padding:36px 0 24px;border-bottom:1px solid rgba(255,255,255,.06);background:linear-gradient(180deg,rgba(255,255,255,.04),transparent)}
+    .hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;align-items:stretch}
+    .hero-card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:18px;overflow:hidden}
+    .hero-card .content{padding:18px}
+    .badge{display:inline-flex;align-items:center;gap:8px;background:#0d0f14;border:1px solid rgba(255,255,255,.08);padding:6px 10px;border-radius:999px;font-size:12px;color:var(--muted)}
+    .cta{display:flex;gap:10px;margin-top:14px}
+    .btn{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#111;padding:10px 14px;border-radius:12px;border:0;font-weight:600;cursor:pointer}
+    .btn.primary{background:#fff;color:#111}
+    .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.2)}
+    .btn:hover{box-shadow:var(--ring)}
+
+    /* Filters & Grid */
+    .section{padding:26px 0}
+    .panel{background:var(--panel);border:1px solid rgba(255,255,255,.08);border-radius:16px}
+    .grid{display:grid;grid-template-columns:280px 1fr;gap:18px}
+    .filters{padding:16px}
+    .filters h3{margin:0 0 12px;font-size:16px}
+    .filters .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .filters label{font-size:12px;color:var(--muted)}
+    .input, select, .range{width:100%;background:#0d0f14;border:1px solid rgba(255,255,255,.12);border-radius:10px;color:#fff;padding:10px}
+    .range{padding:8px}
+    .chip{display:inline-flex;gap:8px;align-items:center;padding:6px 10px;background:#0d0f14;border:1px solid rgba(255,255,255,.12);border-radius:999px;font-size:12px;margin:6px 6px 0 0;cursor:pointer}
+    .chip input{accent-color:var(--red)}
+
+    .toolbar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+    .toolbar .search{display:flex;gap:10px}
+    .toolbar input[type="search"]{width:260px}
+
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:16px}
+    .card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s ease}
+    .card:hover{transform:translateY(-2px)}
+    .thumb{aspect-ratio:16/9;background:linear-gradient(135deg,#1a1f2b,#0f1320);display:flex;align-items:center;justify-content:center;color:#7f8aa3;font-weight:700}
+    .thumb svg{width:70%;height:auto;opacity:.9}
+    .card-body{padding:14px;display:grid;gap:10px}
+    .title{font-weight:700}
+    .meta{display:flex;flex-wrap:wrap;gap:8px}
+    .meta span{font-size:12px;color:var(--muted);background:#0d0f14;border:1px solid rgba(255,255,255,.06);padding:6px 8px;border-radius:999px}
+    .price{font-weight:800;font-size:18px}
+    .actions{display:flex;gap:8px;margin-top:6px}
+
+    /* About & Contact */
+    .about{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .about .tile{padding:18px}
+
+    /* Footer */
+    .footer{background:linear-gradient(180deg,var(--red-dark),#7a0a16);margin-top:32px;color:#fff;border-top:1px solid rgba(255,255,255,.15)}
+    .footer .wrap{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;padding:22px 0}
+    .copyright{border-top:1px solid rgba(255,255,255,.2);padding:12px 0;color:#ffe}
+    .social{display:flex;gap:12px}
+    .social a{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#ffffff10;border:1px solid #ffffff30;color:#fff}
+    .social a:hover{background:#ffffff20}
+
+    /* Responsive */
+    @media (max-width: 1024px){
+      .hero-grid{grid-template-columns:1fr}
+      .grid{grid-template-columns:1fr}
+      .cards{grid-template-columns:repeat(2,1fr)}
+      .toolbar input[type="search"]{width:100%}
+      .nav-center{display:none}
+      .burger{display:block}
+    }
+    @media (max-width:640px){
+      .cards{grid-template-columns:1fr}
+      .about{grid-template-columns:1fr}
+      .footer .wrap{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header id="home" class="header">
+    <div class="container nav">
+      <div class="logo">LFA OTO</div>
+      <nav class="nav-center">
+        <ul class="menu">
+          <li><a href="#home">Ana Sayfa</a></li>
+          <li><a href="#ilanlar">Araçlar</a></li>
+          <li><a href="#hakkimizda">Hakkımızda</a></li>
+          <li><a href="#iletisim">İletişim</a></li>
+        </ul>
+      </nav>
+      <button class="burger" id="openDrawer" aria-label="Menü">☰</button>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <strong>LFA OTO</strong>
+      <button id="closeDrawer" class="btn ghost">Kapat</button>
+    </div>
+    <ul>
+      <li><a href="#home" class="drawer-link">Ana Sayfa</a></li>
+      <li><a href="#ilanlar" class="drawer-link">Araçlar</a></li>
+      <li><a href="#hakkimizda" class="drawer-link">Hakkımızda</a></li>
+      <li><a href="#iletisim" class="drawer-link">İletişim</a></li>
+    </ul>
+  </div>
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- Hero -->
+  <section class="hero container">
+    <div class="hero-grid">
+      <article class="hero-card">
+        <div class="thumb" aria-hidden="true">
+            <div class="thumb">
+  <img src="208gti.png" alt="Peugeot 208 GTi" loading="eager">
+</div>
+
+          <!-- Inline SVG placeholder (no dış bağlantı) -->
+          <svg viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#1e2433"/>
+                <stop offset="1" stop-color="#0e1524"/>
+              </linearGradient>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#g)"/>
+            <g fill="#93a1b6" font-family="Inter,Arial" font-weight="700" font-size="42">
+              <text x="40" y="80">LFA OTO – Premium Seçimler</text>
+              <text x="40" y="140" font-size="26" opacity=".9">Sıfır ve 2. el araçlarda güven, şeffaf fiyat, ekspertiz raporu.</text>
+            </g>
+          </svg>
+        </div>
+        <div class="content">
+          <span class="badge">Yeni ilanlar eklendi • Bugün</span>
+          <h1 style="margin:10px 0 6px;font-size:28px">Aradığın aracı dakikalar içinde bul</h1>
+          <p style="margin:0;color:var(--muted)">Marka, kasa tipi, yakıt/şanzıman ve bütçene göre filtrele. Favorilerine ekle, teklif iste, anında randevu al.</p>
+          <div class="cta">
+            <a href="#ilanlar" class="btn primary">İlanlara Git</a>
+            <a href="#iletisim" class="btn ghost">Teklif İste</a>
+          </div>
+        </div>
+      </article>
+      <aside class="hero-card">
+        <div class="content">
+          <h3 style="margin:0 0 12px">Hızlı Arama</h3>
+          <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <select id="qMarka"><option value="">Marka</option></select>
+            <select id="qKasa"><option value="">Kasa Tipi</option></select>
+            <select id="qYakit"><option value="">Yakıt</option></select>
+            <select id="qSanziman"><option value="">Şanzıman</option></select>
+            <input id="qMin" class="input" type="number" placeholder="Min Fiyat (₺)"/>
+            <input id="qMax" class="input" type="number" placeholder="Maks Fiyat (₺)"/>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:12px">
+            <button class="btn primary" id="btnHizliAra">Ara</button>
+            <button class="btn ghost" id="btnTemizle">Temizle</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- İlanlar -->
+  <section id="ilanlar" class="section container">
+    <div class="panel">
+      <div class="toolbar">
+        <div class="search">
+          <input id="txtAra" class="input" type="search" placeholder="Model, paket veya anahtar kelime ara…"/>
+          <button class="btn ghost" id="btnAra">Ara</button>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <label for="ddlSirala" style="font-size:12px;color:var(--muted)">Sırala:</label>
+          <select id="ddlSirala">
+            <option value="fiyatAsc">Fiyat (Artan)</option>
+            <option value="fiyatDesc">Fiyat (Azalan)</option>
+            <option value="yilDesc" selected>Yıl (Yeni → Eski)</option>
+            <option value="kmAsc">KM (Düşük → Yüksek)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid">
+        <!-- Sol: filtreler -->
+        <aside class="filters">
+          <h3>Filtreler</h3>
+          <label>Marka</label>
+          <select id="fMarka"></select>
+          <label style="margin-top:10px;display:block">Kasa Tipi</label>
+          <div id="kasaChips"></div>
+          <div class="row" style="margin-top:10px">
+            <div>
+              <label>Min Fiyat</label>
+              <input id="fMin" class="input" type="number" placeholder="₺"/>
+            </div>
+            <div>
+              <label>Maks Fiyat</label>
+              <input id="fMax" class="input" type="number" placeholder="₺"/>
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <div>
+              <label>Yakıt</label>
+              <select id="fYakit"></select>
+            </div>
+            <div>
+              <label>Şanzıman</label>
+              <select id="fSanziman"></select>
+            </div>
+          </div>
+          <button class="btn" id="btnFiltreUygula" style="margin-top:12px;width:100%">Filtreleri Uygula</button>
+        </aside>
+
+        <!-- Sağ: ilan kartları -->
+        <div>
+          <div class="cards" id="cards"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hakkımızda & İletişim -->
+  <section id="hakkimizda" class="section container about">
+    <div class="panel tile">
+      <h2 style="margin:0 0 10px">Hakkımızda</h2>
+      <p style="color:var(--muted)">LFA OTO, seçilmiş araç portföyü ve şeffaf süreçleriyle müşterilerine güvenilir bir satın alma deneyimi sunar. Tüm araçlarımız detaylı ekspertizden geçirilir, servis geçmişleri kontrol edilir ve kredi/sigorta çözümleri ile anahtar teslim destek sağlanır.</p>
+    </div>
+    <div id="iletisim" class="panel tile">
+      <h2 style="margin:0 0 10px">İletişim</h2>
+      <form id="frmIletisim" onsubmit="event.preventDefault(); alert('Teşekkürler! En kısa sürede dönüş yapacağız.'); this.reset();">
+        <div class="row">
+          <input class="input" placeholder="Ad Soyad" required>
+          <input class="input" type="tel" placeholder="Telefon" required>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <input class="input" type="email" placeholder="E-posta" required>
+          <input class="input" placeholder="İl / İlçe">
+        </div>
+        <textarea class="input" rows="4" placeholder="Mesajınız" style="margin-top:10px;resize:vertical"></textarea>
+        <button class="btn" style="margin-top:10px">Gönder</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container wrap">
+      <div>
+        <div class="logo">LFA OTO</div>
+        <p style="color:#fff;opacity:.9;margin:10px 0 0">Güvenilir araç alım-satım merkezi • 7/24 randevu • Şeffaf fiyat politikası</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end;justify-content:center">
+        <div class="social" aria-label="Sosyal medya">
+          <a href="#" aria-label="Instagram" title="Instagram">⌁</a>
+          <a href="#" aria-label="Facebook" title="Facebook">f</a>
+          <a href="#" aria-label="X" title="X">𝕏</a>
+          <a href="#" aria-label="YouTube" title="YouTube">▶</a>
+        </div>
+        <small style="opacity:.9">Tasarım: <strong>İlker Eraslan</strong> • Tema: <strong>Kırmızı/Şık</strong></small>
+      </div>
+    </div>
+    <div class="container copyright">© <span id="yil"></span> LFA OTO. Tüm hakları saklıdır.</div>
+  </footer>
+
+<script>
+  // ——— İLAN VERİLERİ (GÖRSELLİ) ———
+  // Not: Resim dosyaları index.html ile aynı klasörde olmalı.
+  // Dosya adları (case-sensitive): 320i.png, a3.png, c200.png, coralla.png, golf8r.png, megane.png, qashqai.png, 208gti.png, i20n.png
+  const cars = [
+    {id:1, marka:'BMW',          model:'320i M Sport',    yil:2022, fiyat:1650000, km:21000, yakit:'Benzin', sanziman:'Otomatik', kasa:'Sedan',     img:'320i.png'},
+    {id:2, marka:'Audi',         model:'A3 Sportback',    yil:2021, fiyat:1180000, km:32000, yakit:'Dizel',  sanziman:'Otomatik', kasa:'Hatchback', img:'a3.png'},
+    {id:3, marka:'Mercedes-Benz',model:'C200 AMG',        yil:2023, fiyat:2450000, km:8000,  yakit:'Benzin', sanziman:'Otomatik', kasa:'Sedan',     img:'c200.png'},
+    {id:4, marka:'Volkswagen',   model:'Golf 8 R',        yil:2022, fiyat:2100000, km:18000, yakit:'Benzin', sanziman:'Otomatik', kasa:'Hatchback', img:'golf8r.png'},
+    {id:5, marka:'Toyota',       model:'Corolla Hybrid',  yil:2020, fiyat:970000,  km:56000, yakit:'Hybrid', sanziman:'Otomatik', kasa:'Sedan',     img:'coralla.png'}, // dikkat: dosya adı "coralla.png"
+    {id:6, marka:'Renault',      model:'Megane',          yil:2019, fiyat:650000,  km:89000, yakit:'Dizel',  sanziman:'Düz',      kasa:'Sedan',     img:'megane.png'},
+    {id:7, marka:'Nissan',       model:'Qashqai',         yil:2021, fiyat:1350000, km:40000, yakit:'Benzin', sanziman:'Otomatik', kasa:'SUV',       img:'qashqai.png'},
+    {id:8, marka:'Peugeot',      model:'208 GT',          yil:2022, fiyat:925000,  km:24000, yakit:'Benzin', sanziman:'Otomatik', kasa:'Hatchback', img:'208gti.png'},
+    {id:9, marka:'Hyundai',      model:'i20 N',           yil:2023, fiyat:1120000, km:12000, yakit:'Benzin', sanziman:'Düz',      kasa:'Hatchback', img:'i20n.png'}
+  ];
+
+  // ——— KOLAY SEÇİCİLER & YIL ———
+  const el = sel => document.querySelector(sel);
+  const cards = el('#cards');
+  const yilSpan = el('#yil');
+  if (yilSpan) yilSpan.textContent = new Date().getFullYear();
+
+  // ——— MOBİL ÇEKMECE MENÜ ———
+  const drawer = el('#drawer');
+  const backdrop = el('#backdrop');
+  const openBtn = el('#openDrawer');
+  const closeBtn = el('#closeDrawer');
+
+  function closeDrawer(){
+    if (!drawer || !backdrop) return;
+    drawer.classList.remove('open');
+    backdrop.classList.remove('show');
+  }
+  if (openBtn && drawer && backdrop) openBtn.onclick = () => { drawer.classList.add('open'); backdrop.classList.add('show'); };
+  if (closeBtn) closeBtn.onclick = closeDrawer;
+  if (backdrop) backdrop.onclick = closeDrawer;
+  document.querySelectorAll('.drawer-link').forEach(a => a.onclick = closeDrawer);
+
+  // ——— YARDIMCI FONKSİYONLAR ———
+  const unique = (arr) => [...new Set(arr)];
+  const markalar = unique(cars.map(c=>c.marka)).sort();
+  const kasalar  = unique(cars.map(c=>c.kasa)).sort();
+  const yakitlar = unique(cars.map(c=>c.yakit)).sort();
+  const sanzimanlar = unique(cars.map(c=>c.sanziman)).sort();
+
+  function fillSelect(id, items, placeholder='Seçiniz'){
+    const s = el(id);
+    if (!s) return;
+    s.innerHTML = `<option value="">${placeholder}</option>` + items.map(v=>`<option value="${v}">${v}</option>`).join('');
+  }
+
+  // Filtre/kısa arama selectlerini doldur
+  fillSelect('#fMarka', markalar, 'Marka');
+  fillSelect('#fYakit', yakitlar, 'Yakıt');
+  fillSelect('#fSanziman', sanzimanlar, 'Şanzıman');
+  fillSelect('#qMarka', markalar, 'Marka');
+  fillSelect('#qYakit', yakitlar, 'Yakıt');
+  fillSelect('#qSanziman', sanzimanlar, 'Şanzıman');
+  fillSelect('#qKasa', kasalar, 'Kasa Tipi');
+
+  // Kasa chipleri
+  const kasaChips = el('#kasaChips');
+  if (kasaChips) {
+    kasaChips.innerHTML = kasalar.map(k=>`<label class="chip"><input type="checkbox" value="${k}"> ${k}</label>`).join('');
+  }
+
+  // Para formatı
+  function money(n){
+    return new Intl.NumberFormat('tr-TR', {style:'currency', currency:'TRY', maximumFractionDigits:0}).format(n);
+  }
+
+  // SVG fallback (görsel yoksa)
+  function thumbSVG(text){
+    const t = (text||'').replace(/&/g,'&amp;');
+    return `<svg viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#1b2130"/>
+          <stop offset="1" stop-color="#0e1524"/>
+        </linearGradient>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#g2)"/>
+      <rect x="30" y="280" width="740" height="120" rx="12" fill="#121826" stroke="#283248"/>
+      <text x="50" y="350" fill="#9fb3d1" font-family="Inter,Arial" font-size="40" font-weight="700">${t}</text>
+    </svg>`;
+  }
+
+  // ——— KART ŞABLONU ———
+  function cardTemplate(c){
+    return `
+      <article class="card" data-id="${c.id}">
+        <div class="thumb">
+          ${c.img ? `<img src="${c.img}" alt="${c.marka} ${c.model}" loading="lazy">`
+                  : thumbSVG(`${c.marka} ${c.model}`)}
+        </div>
+        <div class="card-body">
+          <div class="title">${c.marka} ${c.model}</div>
+          <div class="meta">
+            <span>${c.yil}</span>
+            <span>${(c.km||0).toLocaleString('tr-TR')} km</span>
+            <span>${c.yakit}</span>
+            <span>${c.sanziman}</span>
+            <span>${c.kasa}</span>
+          </div>
+          <div class="price">${money(c.fiyat)}</div>
+          <div class="actions">
+            <button class="btn" onclick="teklif(${c.id})">Teklif Al</button>
+            <button class="btn ghost" onclick="randevu(${c.id})">Randevu</button>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  function render(list){
+    if (!cards) return;
+    cards.innerHTML = list.map(cardTemplate).join('');
+  }
+
+  // ——— FİLTRELEME ———
+  function getFilters(){
+    const marka = (el('#fMarka')||{}).value || '';
+    const yakit = (el('#fYakit')||{}).value || '';
+    const sanz  = (el('#fSanziman')||{}).value || '';
+    const min   = +((el('#fMin')||{}).value || 0);
+    const max   = +((el('#fMax')||{}).value || Number.MAX_SAFE_INTEGER);
+    const kasaSec = kasaChips ? [...kasaChips.querySelectorAll('input:checked')].map(i=>i.value) : [];
+    return {marka,yakit,sanz,min,max,kasaSec};
+  }
+
+  function applyFilters(){
+    const {marka,yakit,sanz,min,max,kasaSec} = getFilters();
+    let list = cars.filter(c =>
+      (!marka || c.marka===marka) &&
+      (!yakit || c.yakit===yakit) &&
+      (!sanz  || c.sanziman===sanz) &&
+      (c.fiyat>=min && c.fiyat<=max) &&
+      (kasaSec.length===0 || kasaSec.includes(c.kasa))
+    );
+
+    const q = (el('#txtAra')||{}).value?.trim().toLowerCase();
+    if (q) list = list.filter(c => `${c.marka} ${c.model}`.toLowerCase().includes(q));
+
+    const sortSel = el('#ddlSirala');
+    const sort = sortSel ? sortSel.value : 'yilDesc';
+    const by = {
+      fiyatAsc:  (a,b)=>a.fiyat-b.fiyat,
+      fiyatDesc: (a,b)=>b.fiyat-a.fiyat,
+      yilDesc:   (a,b)=>b.yil-a.yil,
+      kmAsc:     (a,b)=>a.km-b.km
+    }[sort];
+
+    list.sort(by);
+    render(list);
+  }
+
+  // ——— HIZLI ARAMA ———
+  function quickSearch(){
+    const setVal = (id, v) => { const s = el(id); if (s) s.value = v||''; };
+
+    setVal('#fMarka',   (el('#qMarka')||{}).value);
+    const kasa = (el('#qKasa')||{}).value;
+    if (kasaChips) [...kasaChips.querySelectorAll('input')].forEach(i=> i.checked = (kasa && i.value===kasa));
+
+    setVal('#fYakit',   (el('#qYakit')||{}).value);
+    setVal('#fSanziman',(el('#qSanziman')||{}).value);
+    setVal('#fMin',     (el('#qMin')||{}).value);
+    setVal('#fMax',     (el('#qMax')||{}).value);
+
+    applyFilters();
+    const ilanlar = document.getElementById('ilanlar');
+    if (ilanlar) ilanlar.scrollIntoView({behavior:'smooth'});
+  }
+
+  // ——— EVENT BIND ———
+  const btnFiltreUygula = el('#btnFiltreUygula');
+  if (btnFiltreUygula) btnFiltreUygula.onclick = applyFilters;
+
+  const btnAra = el('#btnAra');
+  if (btnAra) btnAra.onclick = applyFilters;
+
+  const ddlSirala = el('#ddlSirala');
+  if (ddlSirala) ddlSirala.onchange = applyFilters;
+
+  const txtAra = el('#txtAra');
+  if (txtAra) txtAra.addEventListener('keydown',e=>{ if(e.key==='Enter') applyFilters(); });
+
+  const btnHizliAra = el('#btnHizliAra');
+  if (btnHizliAra) btnHizliAra.onclick = quickSearch;
+
+  const btnTemizle = el('#btnTemizle');
+  if (btnTemizle) btnTemizle.onclick = ()=>{
+    ['#qMarka','#qKasa','#qYakit','#qSanziman','#qMin','#qMax'].forEach(id=>{ const s = el(id); if(s) s.value=''; });
+    quickSearch();
+  };
+
+  // ——— DEMO İŞLEMLER ———
+  window.teklif = (id)=>{
+    const c = cars.find(x=>x.id===id);
+    alert(`${c.marka} ${c.model} için teklif isteğiniz alındı!`);
+  };
+  window.randevu = (id)=>{
+    const c = cars.find(x=>x.id===id);
+    alert(`${c.marka} ${c.model} için randevu talebiniz oluşturuldu!`);
+  };
+
+  // ——— İLK ÇİZİM ———
+  render(cars.slice().sort((a,b)=>b.yil-a.yil));
+</script>
+
+</body>
+</html>
